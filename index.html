@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Experience</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins}
+body{background:linear-gradient(135deg,#ffd6ec,#fff0f6);height:100vh;overflow:hidden;color:#ff4fa3;}
+.screen{position:absolute;width:100%;height:100%;display:flex;justify-content:center;align-items:center;flex-direction:column;transition:1s;}
+.hidden{opacity:0;pointer-events:none;}
+h1{font-family:Pacifico;font-size:42px;}
+p{max-width:500px;text-align:center;margin:10px;font-size:18px}
+button{padding:12px 20px;border:none;border-radius:25px;background:#ff4fa3;color:white;font-size:16px;margin:6px;cursor:pointer}
+.bigBtn{font-size:22px;padding:18px 35px;}
+.invite{background:linear-gradient(135deg,#ff9ecb,#ffc7e3,#ffe6f3);}
+.card{backdrop-filter:blur(18px);background:rgba(255,255,255,0.15);border-radius:30px;padding:50px 35px;width:90%;max-width:500px;box-shadow:0 0 40px rgba(255,105,180,.3);}
+#countdown{font-size:20px;margin-top:10px}
+
+/* HEARTS BACKGROUND */
+.heartBG{
+ position:absolute;
+ color:#ff6fae;
+ font-size:18px;
+ animation:float 9s linear infinite;
+ opacity:0.5;
+ z-index:-1;
+}
+@keyframes float{
+ from{transform:translateY(100vh);}
+ to{transform:translateY(-10vh);}
+}
+</style>
+</head>
+
+<body>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<script>
+/* FLOATING HEARTS */
+for(let i=0;i<25;i++){
+ let h=document.createElement("div");
+ h.className="heartBG";
+ h.innerHTML="💗";
+ h.style.left=Math.random()*100+"vw";
+ h.style.fontSize=(Math.random()*20+10)+"px";
+ h.style.animationDuration=(Math.random()*5+6)+"s";
+ document.body.appendChild(h);
+}
+
+function next(a,b){
+ document.getElementById(a).classList.add("hidden");
+ document.getElementById(b).classList.remove("hidden");
+}
+
+/* QUIZ */
+let options=["21/4/2006","21/04/2006","21/4","21 April"];
+let lastChoice=null;
+let tries=0;
+
+let messages=[
+"Come on… you're better than that 😭",
+"Bruh… seriously? try again 😂",
+"You don't love me or what??",
+"This is getting embarrassing 😩"
+];
+
+function renderOptions(){
+ let container=document.getElementById("choices");
+ container.innerHTML="";
+ options.forEach(opt=>{
+   let btn=document.createElement("button");
+   btn.innerText=opt;
+   btn.onclick=()=>chooseWrong(opt);
+   container.appendChild(btn);
+ });
+}
+
+function chooseWrong(opt){
+ lastChoice=opt;
+ tries++;
+
+ if(options.length===1){
+   next('quiz','finalTry');
+   return;
+ }
+
+ document.getElementById("quizMsg").innerHTML=messages[Math.min(tries-1,messages.length-1)];
+ document.getElementById("tryAgainBtn").style.display="block";
+}
+
+function tryAgain(){
+ options=options.filter(o=>o!==lastChoice);
+ document.getElementById("quizMsg").innerHTML="";
+ document.getElementById("tryAgainBtn").style.display="none";
+ renderOptions();
+}
+
+window.onload=renderOptions;
+
+/* COUNTDOWN FIXED */
+let target=new Date("April 21, 2026 00:00:00").getTime();
+setInterval(()=>{
+ let now=new Date().getTime();
+ let diff=target-now;
+ let days=Math.ceil(diff/(1000*60*60*24));
+ document.getElementById("countdown").innerHTML="⏳ "+days+" days left";
+},1000);
+
+/* finish */
+function finish(){
+ let name=document.getElementById("name").value;
+ if(name.trim()==""){ msg.innerHTML="Write your name"; return;}
+ msg.innerHTML="YAY " + name;
+ confetti({particleCount:250,spread:120});
+}
+
+function addToCalendar(){
+ const start="20260421T180000";
+ const end="20260421T210000";
+ const title="Birthday Invitation";
+ const url=`https://www.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${start}/${end}`;
+ window.open(url,"_blank");
+}
+</script>
+
+<!-- QUIZ -->
+<div id="quiz" class="screen">
+<h1>Before you enter</h1>
+<p>When is my birthday?</p>
+<div id="choices"></div>
+<p id="quizMsg"></p>
+<button id="tryAgainBtn" onclick="tryAgain()" style="display:none;">Try Again</button>
+</div>
+
+<!-- FINAL TRY -->
+<div id="finalTry" class="screen hidden">
+<h1>Still wrong</h1>
+<button class="bigBtn" onclick="next('finalTry','s1')">Try Again</button>
+</div>
+
+<!-- INVITE -->
+<div id="s1" class="screen hidden invite">
+<div class="card">
+  <h1>You're Invited</h1>
+  <p>I’d really love for you to be there on my birthday<br><br>21 April</p>
+  <div id="countdown"></div>
+  <button onclick="next('s1','s2')">Continue</button>
+</div>
+</div>
+
+<!-- NAME -->
+<div id="s2" class="screen hidden">
+<h1>Will you attend?</h1>
+<input id="name" placeholder="Your Name">
+<br>
+<button onclick="finish()">YES</button>
+<button onclick="addToCalendar()">Add to Calendar</button>
+<p id="msg"></p>
+</div>
+
+</body>
+</html>
